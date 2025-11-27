@@ -1,0 +1,45 @@
+<%+header%>
+<div class="cbi-map">
+    <h2><a id="content" name="content"><%:System Information%></a></h2>
+    <div class="cbi-map-descr"><%:This page shows real-time system resource information.%></div>
+
+    <fieldset class="cbi-section">
+        <legend><%:Resource Status%></legend>
+        <table class="cbi-section-table" style="width:100%">
+            <tr>
+                <td style="width:30%"><strong><%:CPU Usage:%></strong></td>
+                <!-- 通过Lua内嵌代码执行shell命令获取CPU使用率 -->
+                <td id="cpu-usage"><%=luci.sys.exec("top -bn1 | grep 'CPU' | awk '{print $2}' | sed 's/%//'") or "N/A"%>%</td>
+            </tr>
+            <tr>
+                <td><strong><%:Memory Usage:%></strong></td>
+                <!-- 获取内存使用率 -->
+                <td id="mem-usage">
+                    <%
+                    local mem_total = luci.sys.exec("grep 'MemTotal' /proc/meminfo | awk '{print $2}'")
+                    local mem_free = luci.sys.exec("grep 'MemAvailable' /proc/meminfo | awk '{print $2}'")
+                    if mem_total and mem_total ~= "" and mem_free and mem_free ~= "" then
+                        mem_total = tonumber(mem_total)
+                        mem_free = tonumber(mem_free)
+                        local mem_used_percent = (mem_total - mem_free) / mem_total * 100
+                        luci.http.write(string.format("%.1f%%", mem_used_percent))
+                    else
+                        luci.http.write("N/A")
+                    end
+                    %>
+                </td>
+            </tr>
+            <tr>
+                <td><strong><%:Uptime:%></strong></td>
+                <!-- 获取系统运行时间 -->
+                <td id="system-uptime"><%=luci.sys.uptime() or "N/A"%> seconds</td>
+            </tr>
+        </table>
+    </fieldset>
+
+    <!-- 一个简单的刷新按钮，使用前端JavaScript -->
+    <div class="cbi-page-actions" style="margin-top: 1em;">
+        <input type="button" class="cbi-button cbi-button-reload" value="<%:Refresh Manually%>" onclick="window.location.reload()" />
+    </div>
+</div>
+<%+footer%>
