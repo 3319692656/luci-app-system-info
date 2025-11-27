@@ -44,4 +44,4 @@ define Package/luci-app-system-info/install
 endef
 
 # 调用BuildPackage宏
-$(eval $(call BuildPackage,luci-app-system-info))
+$(eval $(call PackageDir,luci-app-system-info,luci-app-system-info))
